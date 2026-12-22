@@ -1,6 +1,8 @@
 name: Build EXE and attach to Release
 
 on:
+  push:
+    branches: ["**"]
   release:
     types: [published]
 
@@ -26,9 +28,17 @@ jobs:
 
       - name: EXE bauen
         run: |
-          pyinstaller --onefile --console --name "SchoolTextAdventure" main.py
+          pyinstaller --onefile --console --collect-all pyfiglet --name "SchoolTextAdventure" main.py
+
+      # Spielt einmal kurz durch (Start: Y, Schloss knacken: n), damit keine defekte EXE veröffentlicht wird.
+      - name: EXE testen
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          printf 'Y\nn\n' | ./dist/SchoolTextAdventure.exe
 
       - name: EXE an Release anhängen
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/SchoolTextAdventure.exe
